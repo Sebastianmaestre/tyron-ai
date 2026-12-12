@@ -453,11 +453,54 @@ footer{display:none}
 @media(max-width:700px){
   header{height:58px;padding:0 16px}
   .layout{height:calc(100dvh - 58px)}
-  #chat{padding:14px 12px}
+  #chat{
+    padding:14px 12px 110px;
+    box-sizing:border-box;
+  }
   .bubble{max-width:92%}
-  .composer{flex-wrap:nowrap}
-  .composer input{flex-basis:0}
-  .composer button{padding:10px}
+
+  #chat .composer{
+    position:fixed;
+    left:14px;
+    right:14px;
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    width:auto;
+    max-width:600px;
+    margin:0 auto;
+    padding:8px;
+    box-sizing:border-box;
+    display:flex;
+    flex-wrap:nowrap;
+    gap:5px;
+    z-index:30;
+    border-radius:20px;
+    background:#101a29;
+    box-shadow:0 4px 24px rgba(0,0,0,.4);
+  }
+
+  #chat .composer input{
+    flex:1 1 0;
+    width:0;
+    min-width:35px;
+    padding:10px 6px;
+    font-size:14px;
+  }
+
+  #chat .composer button{
+    flex:0 0 36px;
+    width:36px;
+    min-width:0;
+    padding:8px 0;
+    font-size:15px;
+    border-radius:12px;
+  }
+
+  #chat .composer button.primary{
+    flex:0 0 66px;
+    width:66px;
+    padding:8px 4px;
+    font-size:12px;
+  }
 }
 /* ===== END TYRON AI CHAT INTERFACE ===== */
 

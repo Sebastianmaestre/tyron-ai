@@ -561,19 +561,11 @@ async function getGitHubInstallationToken() {
   if (
     !response.ok ||
     typeof data.token !== "string" ||
-    !/^ghs_[A-Za-z0-9_]+$/.test(data.token) ||
+    !data.token.trim() || /\s/.test(data.token) ||
     !Number.isFinite(expiresAt) ||
     expiresAt <= Date.now()
   ) {
-    console.error("GitHub App token diagnostic:", {
-      status: response.status,
-      responseKeys: Object.keys(data),
-      tokenIsString: typeof data.token === "string",
-      tokenFormatValid: typeof data.token === "string" && /^ghs_[A-Za-z0-9_]+$/.test(data.token),
-      expirationRaw: data.expires_at || null,
-      expirationValid: Number.isFinite(expiresAt),
-      expirationInFuture: Number.isFinite(expiresAt) && expiresAt > Date.now()
-    });
+    console.error("GitHub App token error:", response.status);
     throw new Error("No se pudo obtener un token de instalación válido.");
   }
 

@@ -318,10 +318,173 @@ async function checkAI(){
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
 
 
+<style>
+/* ===== TYRON AI CHAT INTERFACE ===== */
+html,body{
+  width:100%;
+  min-height:100%;
+  height:100%;
+  overflow:hidden;
+  background:#070b14;
+  font-family:Inter,system-ui,sans-serif;
+}
+body:before{display:none}
+
+header{
+  height:64px;
+  padding:0 24px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  text-align:left;
+  background:#090f1a;
+  border-bottom:1px solid rgba(56,189,248,.18);
+  box-shadow:none;
+}
+header h1{
+  font-size:1.25rem;
+  letter-spacing:2px;
+  animation:none;
+  text-shadow:none;
+}
+header p,header .nav{display:none}
+
+.layout{
+  width:100%;
+  max-width:none;
+  height:calc(100dvh - 64px);
+  padding:0;
+  margin:0;
+  display:block;
+}
+.sidebar{display:none}
+.main{width:100%;height:100%;min-height:0}
+.grid{display:block;width:100%;height:100%}
+.grid>.card:not(#chat){display:none!important}
+
+#chat{
+  display:flex;
+  width:100%;
+  height:100%;
+  min-height:0;
+  padding:20px clamp(16px,5vw,70px);
+  border:0;
+  border-radius:0;
+  background:#070b14;
+  box-shadow:none;
+}
+#chat h2{
+  color:#dceeff;
+  font-size:1rem;
+  text-shadow:none;
+}
+#chat .subtitle{display:none}
+
+#aiStatus{
+  color:#61d69b;
+  background:rgba(48,190,130,.08);
+  border-color:rgba(48,190,130,.2);
+}
+
+.messages{
+  flex:1;
+  min-height:0;
+  padding:24px 2px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+}
+.msg{margin-bottom:20px}
+.bubble{
+  max-width:min(760px,85%);
+  padding:13px 17px;
+  border-radius:15px;
+  font-size:.92rem;
+}
+.msg.ai .bubble{
+  background:#101c2b;
+  border:1px solid rgba(56,189,248,.12);
+  border-left:2px solid #38bdf8;
+}
+.msg.user .bubble{
+  background:#12365a;
+  border:1px solid rgba(56,189,248,.15);
+  border-right:2px solid #38bdf8;
+}
+
+.composer{
+  width:100%;
+  max-width:1000px;
+  margin:14px auto 4px;
+  padding:8px;
+  gap:8px;
+  align-items:center;
+  background:#101a29;
+  border:1px solid rgba(56,189,248,.22);
+  border-radius:16px;
+}
+.composer input{
+  flex:1;
+  min-width:0;
+  background:transparent;
+  border:0;
+  padding:13px;
+  font-size:.9rem;
+}
+.composer input:focus{
+  outline:none;
+  box-shadow:none;
+}
+.composer button{
+  border-radius:11px;
+  padding:11px 13px;
+}
+.composer button.primary{
+  background:#087db5;
+  border-color:#087db5;
+}
+#fileAnalysis{
+  max-width:1000px;
+  width:100%;
+  margin:8px auto;
+}
+footer{display:none}
+
+@media(max-width:700px){
+  header{height:58px;padding:0 16px}
+  .layout{height:calc(100dvh - 58px)}
+  #chat{padding:14px 12px}
+  .bubble{max-width:92%}
+  .composer{flex-wrap:nowrap}
+  .composer input{flex-basis:0}
+  .composer button{padding:10px}
+}
+/* ===== END TYRON AI CHAT INTERFACE ===== */
+
+header .github-header-btn{
+  margin-left:auto;
+  background:rgba(15,95,190,.16);
+  border:1px solid rgba(40,130,255,.45);
+  color:#dceaff;
+  border-radius:8px;
+  padding:10px 16px;
+  font-size:.78rem;
+}
+header .github-header-btn:hover{
+  border-color:#168bff;
+  box-shadow:0 0 14px rgba(22,139,255,.25);
+}
+@media(max-width:480px){
+  header{padding:0 12px}
+  header .github-header-btn{padding:8px;font-size:.68rem}
+}
+
+</style>
 </head>
 <body>
 <header id="inicio">
   <h1>◈ TYRON AI</h1>
+  <button class="github-header-btn" onclick="openGitHub()">⌘ Conectar GitHub</button>
   <p>INTELLIGENT PERSONAL ASSISTANT</p>
   <nav class="nav">
     <a href="#tyron">◉ Tyron</a><a href="#devcenter">⌘ Dev Center</a><a href="#nucleo">⬡ Núcleo</a><a href="#estado">◌ Estado</a><a href="#chat">✦ Chat</a>
@@ -335,6 +498,7 @@ async function checkAI(){
     <button class="side-btn" onclick="scrollToId('chat')">✦ Abrir Tyron</button>
     <button class="side-btn" onclick="newChat()">＋ Nueva conversación</button>
     <button class="side-btn" onclick="scrollToId('devcenter')">⌘ Dev Center</button>
+    <button class="side-btn" onclick="openGitHub()">⌘ Conectar GitHub</button>
     <button class="side-btn" onclick="scrollToId('estado')">◌ Monitor</button>
     <hr style="border:0;border-top:1px solid var(--border);margin:14px 0">
     <div class="small">MEMORIA LOCAL</div>
@@ -463,6 +627,39 @@ async function checkAI(){
 </div>
 
 <footer>AETHER NEXUS v4 · Prototipo funcional local · Sin API keys incrustadas</footer>
+
+<div class="modal" id="githubModal">
+  <div class="modal-box">
+    <h2>⌘ TYRON // GITHUB</h2>
+    <p class="small">Acceso seguro al repositorio Sebastianmaestre/tyron-ai</p>
+
+    <div id="githubLogin">
+      <label for="githubPassword">Contraseña de acceso de TYRON</label>
+      <input
+        type="password"
+        id="githubPassword"
+        placeholder="Introduce tu contraseña"
+        autocomplete="current-password"
+        style="width:100%;margin:10px 0;padding:12px"
+      >
+      <div id="githubLoginError" class="small"></div>
+      <div class="modal-actions">
+        <button onclick="closeGitHub()">Cancelar</button>
+        <button class="primary" onclick="loginGitHub()">Conectar</button>
+      </div>
+    </div>
+
+    <div id="githubExplorer" hidden>
+      <p id="githubStatus" class="small">Comprobando conexión...</p>
+      <div id="githubFiles"></div>
+      <pre id="githubFileContent" style="max-height:300px;overflow:auto;white-space:pre-wrap"></pre>
+      <div class="modal-actions">
+        <button onclick="logoutGitHub()">Cerrar sesión</button>
+        <button onclick="closeGitHub()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="modal" id="cameraModal">
   <div class="modal-box"><video id="video" autoplay playsinline></video><canvas id="canvas" hidden></canvas><div class="modal-actions"><button onclick="switchCamera()">↻ Cambiar</button><button class="primary" onclick="takePhoto()">● Capturar</button><button onclick="closeCamera()">Cancelar</button></div></div>
@@ -778,6 +975,211 @@ async function openCamera(){
 function closeCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').srcObject=null;$('cameraModal').classList.remove('show')}
 async function switchCamera(){facing=facing==='environment'?'user':'environment';closeCamera();await openCamera()}
 function takePhoto(){if(!stream)return;const v=$('video'),c=$('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(blob=>{addMessage('user','📷 Foto capturada ('+Math.round(blob.size/1024)+' KB). Lista para análisis de visión.');closeCamera();toast('Captura realizada')},'image/jpeg',.88)}
+
+
+const GITHUB_BACKEND = 'https://tyron-ai-backend.onrender.com';
+const GITHUB_TOKEN_KEY = 'tyron_github_session';
+const GITHUB_EXPIRY_KEY = 'tyron_github_expiry';
+
+async function parseGitHubResponse(response) {
+  const contentType = response.headers.get('content-type') || '';
+
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      'El servidor devolvió una respuesta inesperada (HTTP ' +
+      response.status + '). Comprueba el backend de Render.'
+    );
+  }
+
+  return await response.json();
+}
+
+function githubSessionValid() {
+  const token = sessionStorage.getItem(GITHUB_TOKEN_KEY);
+  const expiry = Number(sessionStorage.getItem(GITHUB_EXPIRY_KEY));
+
+  if (!token || !expiry || Date.now() >= expiry) {
+    sessionStorage.removeItem(GITHUB_TOKEN_KEY);
+    sessionStorage.removeItem(GITHUB_EXPIRY_KEY);
+    return false;
+  }
+  return true;
+}
+
+function openGitHub() {
+  $('githubModal').classList.add('show');
+  $('githubLoginError').textContent = '';
+
+  if (githubSessionValid()) {
+    $('githubLogin').hidden = true;
+    $('githubExplorer').hidden = false;
+    loadGitHubRepository();
+  } else {
+    $('githubLogin').hidden = false;
+    $('githubExplorer').hidden = true;
+    $('githubPassword').value = '';
+    $('githubPassword').focus();
+  }
+}
+
+function closeGitHub() {
+  $('githubModal').classList.remove('show');
+}
+
+async function loginGitHub() {
+  const password = $('githubPassword').value;
+
+  if (!password) {
+    $('githubLoginError').textContent = 'Introduce tu contraseña.';
+    return;
+  }
+
+  const button = $('githubLogin').querySelector('.primary');
+  button.disabled = true;
+  button.textContent = 'Conectando...';
+
+  try {
+    const response = await fetch(GITHUB_BACKEND + '/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password })
+    });
+
+         const data = await parseGitHubResponse(response);
+
+    if (!response.ok || !data.success || !data.token) {
+      throw new Error(data.error || 'No se pudo iniciar sesión.');
+    }
+
+    sessionStorage.setItem(GITHUB_TOKEN_KEY, data.token);
+    sessionStorage.setItem(
+      GITHUB_EXPIRY_KEY,
+      String(Date.now() + data.expiresIn * 1000)
+    );
+
+    $('githubPassword').value = '';
+    $('githubLogin').hidden = true;
+    $('githubExplorer').hidden = false;
+
+    await loadGitHubRepository();
+
+  } catch (error) {
+    $('githubLoginError').textContent = error.message;
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Conectar';
+  }
+}
+
+async function githubFetch(path) {
+  if (!githubSessionValid()) {
+    throw new Error('La sesión expiró. Vuelve a iniciar sesión.');
+  }
+
+  const token = sessionStorage.getItem(GITHUB_TOKEN_KEY);
+
+  const response = await fetch(GITHUB_BACKEND + path, {
+    headers: {
+      'Authorization': 'Bearer ' + token
+    }
+  });
+
+  const data = await parseGitHubResponse(response);
+
+  if (response.status === 401) {
+    sessionStorage.removeItem(GITHUB_TOKEN_KEY);
+    sessionStorage.removeItem(GITHUB_EXPIRY_KEY);
+    $('githubLogin').hidden = false;
+    $('githubExplorer').hidden = true;
+    throw new Error('Sesión no válida. Inicia sesión nuevamente.');
+  }
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || 'Error consultando GitHub.');
+  }
+
+  return data;
+}
+
+async function loadGitHubRepository() {
+  const status = $('githubStatus');
+  const filesContainer = $('githubFiles');
+
+  status.textContent = 'Conectando con GitHub...';
+  filesContainer.replaceChildren();
+  $('githubFileContent').textContent = '';
+
+  try {
+    const repository = await githubFetch('/api/github/repository');
+
+    status.textContent =
+      'Conectado: ' + repository.repository.fullName +
+      ' · Rama: ' + repository.repository.defaultBranch;
+
+    const tree = await githubFetch('/api/github/tree');
+
+    const files = tree.files.filter(file => file.type === 'blob');
+
+    if (!files.length) {
+      filesContainer.textContent = 'No se encontraron archivos.';
+      return;
+    }
+
+    files.forEach(file => {
+      const button = document.createElement('button');
+      button.className = 'side-btn';
+      button.textContent = '📄 ' + file.path;
+      button.style.display = 'block';
+      button.style.width = '100%';
+      button.style.textAlign = 'left';
+      button.onclick = () => readGitHubFile(file.path);
+      filesContainer.appendChild(button);
+    });
+
+    if (tree.truncated) {
+      status.textContent += ' · Lista parcial de archivos.';
+    }
+
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+async function readGitHubFile(path) {
+  const output = $('githubFileContent');
+  output.textContent = 'Leyendo ' + path + '...';
+
+  try {
+    const query = new URLSearchParams({ path });
+    const data = await githubFetch('/api/github/file?' + query.toString());
+
+    output.textContent =
+      'ARCHIVO: ' + data.path +
+      '\nTAMAÑO: ' + data.size + ' bytes' +
+      '\n\n' + data.content;
+
+  } catch (error) {
+    output.textContent = error.message;
+  }
+}
+
+function logoutGitHub() {
+  sessionStorage.removeItem(GITHUB_TOKEN_KEY);
+  sessionStorage.removeItem(GITHUB_EXPIRY_KEY);
+
+  $('githubLogin').hidden = false;
+  $('githubExplorer').hidden = true;
+  $('githubPassword').value = '';
+  $('githubLoginError').textContent = '';
+
+  $('githubStatus').textContent = 'Sesión cerrada.';
+  $('githubFiles').replaceChildren();
+  $('githubFileContent').textContent = '';
+
+  toast('Sesión de GitHub cerrada');
+}
+
+
 renderMessages();renderMemory();renderGoals();renderHumanLayer();loadFile('index.html');updateMetrics();checkAI();setInterval(updateMetrics,4000);
 </script>
 </body>

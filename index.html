@@ -454,7 +454,7 @@ footer{display:none}
   header{height:58px;padding:0 16px}
   .layout{height:calc(100dvh - 58px)}
   #chat{
-    padding:14px 12px 100px;
+    padding:14px 12px 155px;
     box-sizing:border-box;
   }
   .bubble{max-width:92%}
@@ -467,13 +467,13 @@ footer{display:none}
     width:auto;
     max-width:600px;
     margin:0 auto;
-    padding:6px;
+    padding:8px;
     box-sizing:border-box;
     display:flex;
     flex-direction:row;
-    flex-wrap:nowrap;
+    flex-wrap:wrap;
     align-items:center;
-    gap:4px;
+    gap:6px;
     z-index:100;
     border-radius:18px;
     background:#101a29;
@@ -481,29 +481,32 @@ footer{display:none}
   }
 
   #chat .composer input#chatInput{
-    flex:1 1 0;
-    width:0;
+    order:0;
+    flex:0 0 100%;
+    width:100%;
     min-width:0;
-    padding:11px 7px;
-    font-size:14px;
+    padding:12px 10px;
+    font-size:15px;
     box-sizing:border-box;
   }
 
   #chat .composer button.icon{
-    flex:0 0 32px;
-    width:32px;
-    min-width:32px;
-    padding:8px 0;
-    font-size:14px;
+    order:1;
+    flex:1 1 0;
+    width:auto;
+    min-width:0;
+    padding:10px 2px;
+    font-size:16px;
     box-sizing:border-box;
   }
 
   #chat .composer button.primary{
-    flex:0 0 58px;
-    width:58px;
-    min-width:58px;
-    padding:9px 2px;
-    font-size:10px;
+    order:1;
+    flex:1.4 1 0;
+    width:auto;
+    min-width:0;
+    padding:10px 3px;
+    font-size:11px;
     box-sizing:border-box;
   }
 }
